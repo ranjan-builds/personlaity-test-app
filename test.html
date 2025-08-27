@@ -619,7 +619,7 @@
 
             // --- Gemini API Integration ---
             const callGemini = async (prompt, retries = 3, delay = 1000) => {
-                const apiKey = "AIzaSyDY4Vs7Tj121pJ96vVD5iy4l6lC9yaWCb0"; // Per instructions, this is handled by the environment.
+                const apiKey = ""; // Per instructions, this is handled by the environment.
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
                 
                 const payload = {
