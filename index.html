@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaScan | Discover Your True Self</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glow-on-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .glow-on-hover:hover {
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.6);
+        }
+        
+        .animated-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            background: radial-gradient(circle at 30% 50%, rgba(124, 58, 237, 0.4), transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(16, 185, 129, 0.3), transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(244, 114, 182, 0.3), transparent 50%);
+            animation: pulse 15s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+    <div class="animated-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-brain text-indigo-500 text-2xl"></i>
+            <span class="text-xl font-bold">Persona<span class="gradient-text">Scan</span></span>
+        </div>
+        <div class="hidden md:flex items-center space-x-8">
+            <a href="#features" class="hover:text-indigo-400 transition">Features</a>
+            <a href="#tests" class="hover:text-indigo-400 transition">Tests</a>
+            <a href="#about" class="hover:text-indigo-400 transition">About</a>
+            <a href="#faq" class="hover:text-indigo-400 transition">FAQ</a>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button class="px-4 py-2 rounded-lg hover:bg-slate-800 transition">Log In</button>
+            <button class="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg glow-on-hover hover:opacity-90 transition">Sign Up</button>
+            <button class="md:hidden text-xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="container mx-auto px-6 py-20 md:py-32 flex flex-col md:flex-row items-center">
+        <div class="md:w-1/2 mb-12 md:mb-0">
+            <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
+                Discover Your <span class="gradient-text">True Personality</span>
+            </h1>
+            <p class="text-lg text-slate-300 mb-8">
+                Our scientifically validated tests reveal insights about your personality, strengths, and growth areas. 
+                Take the first step toward self-discovery today.
+            </p>
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="/test.html" class="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg text-lg font-semibold glow-on-hover hover:opacity-90 transition">
+                    Start Free Test <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+                <button class="px-8 py-4 border border-slate-600 rounded-lg text-lg font-semibold hover:bg-slate-800 transition">
+                    Learn More
+                </button>
+            </div>
+        </div>
+        <div class="md:w-1/2 flex justify-center">
+            <div class="relative w-full max-w-md">
+                <div class="absolute -top-8 -left-8 w-32 h-32 bg-purple-500 rounded-full opacity-20 blur-xl"></div>
+                <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-indigo-500 rounded-full opacity-20 blur-xl"></div>
+                <div class="relative bg-slate-800 rounded-2xl p-8 shadow-2xl border border-slate-700">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                            <i class="fas fa-user text-white text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="font-bold">Your Personality Profile</h3>
+                            <p class="text-sm text-slate-400">Ready in 15 minutes</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Introversion</span>
+                                <span class="text-sm">72%</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2">
+                                <div class="bg-indigo-500 h-2 rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Openness</span>
+                                <span class="text-sm">85%</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Conscientiousness</span>
+                                <span class="text-sm">64%</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2">
+                                <div class="bg-pink-500 h-2 rounded-full" style="width: 64%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="mt-6 w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg font-medium glow-on-hover hover:opacity-90 transition">
+                        View Full Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-slate-900/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Why Choose <span class="gradient-text">PersonaScan</span></h2>
+                <p class="max-w-2xl mx-auto text-slate-400">Our advanced personality assessment platform offers unparalleled insights into your unique traits and behaviors.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 hover:border-indigo-500 transition">
+                    <div class="w-14 h-14 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-flask text-indigo-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Scientifically Validated</h3>
+                    <p class="text-slate-400">Our tests are based on psychological research and validated through rigorous scientific methods.</p>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 hover:border-purple-500 transition">
+                    <div class="w-14 h-14 rounded-xl bg-purple-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-pie text-purple-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Detailed Analysis</h3>
+                    <p class="text-slate-400">Receive comprehensive reports with actionable insights about your personality traits and tendencies.</p>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 hover:border-pink-500 transition">
+                    <div class="w-14 h-14 rounded-xl bg-pink-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-lock text-pink-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Privacy Focused</h3>
+                    <p class="text-slate-400">Your data is encrypted and never shared with third parties. You control your information.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Personality Tests -->
+    <section id="tests" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Popular <span class="gradient-text">Personality Tests</span></h2>
+                <p class="max-w-2xl mx-auto text-slate-400">Choose from our selection of scientifically-backed personality assessments.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 test-card transition duration-300">
+                    <div class="w-16 h-16 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-layer-group text-indigo-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Big Five Personality</h3>
+                    <p class="text-slate-400 mb-6">Measure your personality across five fundamental dimensions: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400"><i class="fas fa-clock mr-1"></i> 15 min</span>
+                        <button class="px-4 py-2 bg-indigo-500/20 text-indigo-400 rounded-lg text-sm hover:bg-indigo-500/30 transition">Take Test</button>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 test-card transition duration-300">
+                    <div class="w-16 h-16 rounded-xl bg-purple-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-moon text-purple-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Myers-Briggs (MBTI)</h3>
+                    <p class="text-slate-400 mb-6">Discover your personality type based on Carl Jung's theory of psychological types, identifying your preferences in four key dimensions.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400"><i class="fas fa-clock mr-1"></i> 20 min</span>
+                        <button class="px-4 py-2 bg-purple-500/20 text-purple-400 rounded-lg text-sm hover:bg-purple-500/30 transition">Take Test</button>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 test-card transition duration-300">
+                    <div class="w-16 h-16 rounded-xl bg-pink-500/20 flex items-center justify-center mb-6">
+                        <i class="fas fa-heart text-pink-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Emotional Intelligence</h3>
+                    <p class="text-slate-400 mb-6">Assess your ability to recognize, understand, and manage your own emotions and those of others in various situations.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400"><i class="fas fa-clock mr-1"></i> 12 min</span>
+                        <button class="px-4 py-2 bg-pink-500/20 text-pink-400 rounded-lg text-sm hover:bg-pink-500/30 transition">Take Test</button>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-12">
+                <button class="px-6 py-3 border border-slate-700 rounded-lg hover:bg-slate-800 transition">
+                    View All Tests <i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="py-20 bg-slate-900/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">What People <span class="gradient-text">Are Saying</span></h2>
+                <p class="max-w-2xl mx-auto text-slate-400">Hear from our community of users who have discovered new insights about themselves.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                            <i class="fas fa-user text-indigo-400"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-bold">Sarah Johnson</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"The Big Five test gave me incredible insights into my work style. I've improved my productivity by 30% by understanding my conscientiousness score."</p>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                            <i class="fas fa-user text-purple-400"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-bold">Michael Chen</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"As a team leader, understanding my MBTI type helped me communicate better with my team members who have different personality types."</p>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-8 border border-slate-700">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center">
+                            <i class="fas fa-user text-pink-400"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-bold">David Rodriguez</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"The emotional intelligence test revealed blind spots I didn't know I had. The personalized recommendations have transformed my relationships."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="bg-gradient-to-r from-indigo-900/50 to-purple-900/50 rounded-2xl p-12 text-center border border-slate-700">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">Ready to Discover <span class="gradient-text">Your True Self?</span></h2>
+                <p class="max-w-2xl mx-auto text-slate-300 mb-8">Join over 500,000 people who have gained valuable insights about their personality, strengths, and growth opportunities.</p>
+                <button class="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg text-lg font-semibold glow-on-hover hover:opacity-90 transition">
+                    Start Your Free Test Now <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-slate-900/80 py-12 border-t border-slate-800">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-brain text-indigo-500 text-2xl"></i>
+                        <span class="text-xl font-bold">Persona<span class="gradient-text">Scan</span></span>
+                    </div>
+                    <p class="text-slate-400 mb-4">Unlock the power of self-knowledge through scientifically validated personality assessments.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-indigo-400 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-indigo-400 transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-indigo-400 transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Tests</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Big Five Personality</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Myers-Briggs (MBTI)</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Emotional Intelligence</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Enneagram</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Love Languages</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">About Us</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Careers</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Press</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Blog</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">Cookie Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-indigo-400 transition">GDPR</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-slate-500 mb-4 md:mb-0">© 2023 PersonaScan. All rights reserved.</p>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-slate-500 hover:text-indigo-400 transition">Privacy</a>
+                    <a href="#" class="text-slate-500 hover:text-indigo-400 transition">Terms</a>
+                    <a href="#" class="text-slate-500 hover:text-indigo-400 transition">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Simple animation for the hero section
+        document.addEventListener('DOMContentLoaded', function() {
+            const heroText = document.querySelector('h1');
+            heroText.style.opacity = '0';
+            heroText.style.transform = 'translateY(20px)';
+            heroText.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            
+            setTimeout(() => {
+                heroText.style.opacity = '1';
+                heroText.style.transform = 'translateY(0)';
+            }, 200);
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // Mobile menu toggle would go here
+            // const mobileMenuButton = document.querySelector('.md\\:hidden');
+            // const mobileMenu = document.querySelector('.mobile-menu');
+            // 
+            // mobileMenuButton.addEventListener('click', function() {
+            //     mobileMenu.classList.toggle('hidden');
+            // });
+        });
+    </script>
+</body>
+</html>

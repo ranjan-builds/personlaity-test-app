@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Personality Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --primary-color: #00f2ff;
+            --secondary-color: #8a2be2;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem; /* 24px */
+        }
+
+        .cta-button {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px var(--primary-color), 0 0 30px var(--secondary-color);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px var(--primary-color), 0 0 45px var(--secondary-color);
+        }
+
+        .progress-bar-inner {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.5s ease-in-out;
+        }
+
+        .question-option {
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .question-option:hover {
+            background: rgba(0, 242, 255, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .question-option.selected {
+            background: rgba(0, 242, 255, 0.2);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        }
+
+        .slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            background: var(--primary-color);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .slider-track {
+            height: 8px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+        }
+
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.5s ease-in forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <canvas id="background-animation"></canvas>
+
+    <div id="landing-page" class="min-h-screen flex items-center justify-center p-4 relative fade-in">
+        <div class="text-center max-w-3xl z-10">
+            <div class="glass-card p-8 md:p-12">
+                <h1 class="text-5xl md:text-7xl font-black uppercase tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary" style="--primary: #00f2ff; --secondary: #8a2be2;">
+                    Discover Your Nexus
+                </h1>
+                <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+                    Embark on a journey into your psyche. Our advanced psychometric analysis reveals the core of your personality. Find your archetype in the digital age.
+                </p>
+                <button id="start-test-btn" class="cta-button text-white font-bold py-4 px-10 rounded-full mt-10 text-xl uppercase tracking-widest">
+                    Begin Analysis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-page" class="hidden min-h-screen flex items-center justify-center p-4 relative">
+        <div class="glass-card w-full max-w-3xl p-6 md:p-10 z-10">
+            <div id="progress-bar" class="w-full bg-gray-700 rounded-full h-2.5 mb-6">
+                <div id="progress-bar-inner" class="progress-bar-inner h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="quiz-content">
+                <!-- Quiz questions will be injected here -->
+            </div>
+            <div class="mt-8 flex justify-between items-center">
+                <button id="prev-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                <p id="validation-msg" class="text-red-400 text-sm"></p>
+                <button id="next-btn" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-6 rounded-lg transition duration-300">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="results-page" class="hidden min-h-screen flex items-center justify-center p-4 relative">
+        <div class="glass-card w-full max-w-4xl p-6 md:p-10 z-10 text-center">
+            <h2 class="text-2xl text-gray-400">Your Personality Archetype:</h2>
+            <h1 id="personality-title" class="text-5xl md:text-6xl font-black my-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary" style="--primary: #00f2ff; --secondary: #8a2be2;"></h1>
+            <p id="personality-description" class="text-lg text-gray-300 mt-6 mb-8"></p>
+            
+            <div class="grid md:grid-cols-2 gap-8 text-left">
+                <div class="glass-card p-6">
+                    <h3 class="text-2xl font-bold text-green-400 mb-4">Strengths</h3>
+                    <ul id="personality-strengths" class="list-disc list-inside space-y-2"></ul>
+                </div>
+                <div class="glass-card p-6">
+                    <h3 class="text-2xl font-bold text-red-400 mb-4">Weaknesses</h3>
+                    <ul id="personality-weaknesses" class="list-disc list-inside space-y-2"></ul>
+                </div>
+            </div>
+
+            <!-- AI Powered Insights Section -->
+            <div id="ai-insights-section" class="mt-10 text-left glass-card p-6">
+                <h3 class="text-3xl font-bold text-center mb-6 flex items-center justify-center gap-3">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary" style="--primary: #00f2ff; --secondary: #8a2be2;">
+                        ✨ AI-Powered Insights
+                    </span>
+                </h3>
+                <!-- Deeper Analysis -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xl font-bold text-cyan-300">Deeper Personality Analysis</h4>
+                        <button id="generate-analysis-btn" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Generate ✨</button>
+                    </div>
+                    <div id="deeper-analysis-content" class="mt-4 p-4 bg-gray-900/50 rounded-lg min-h-[100px] text-gray-300">
+                        Click "Generate" for a more detailed analysis of your archetype.
+                    </div>
+                </div>
+                <!-- Career Suggestions -->
+                <div>
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xl font-bold text-purple-400">Potential Career Paths</h4>
+                        <button id="generate-careers-btn" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Suggest ✨</button>
+                    </div>
+                    <div id="career-paths-content" class="mt-4 p-4 bg-gray-900/50 rounded-lg min-h-[100px] text-gray-300">
+                        Click "Suggest" to explore career paths tailored to your personality.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10">
+                 <input type="text" id="user-name-input" placeholder="Enter your name for the certificate" class="bg-transparent border-b-2 border-primary text-center text-xl p-2 focus:outline-none focus:border-secondary w-full max-w-md mx-auto" style="--primary: #00f2ff; --secondary: #8a2be2;">
+                <button id="generate-cert-btn" class="cta-button text-white font-bold py-3 px-8 rounded-full mt-6 text-lg">
+                    Generate Certificate
+                </button>
+                 <button id="retake-test-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-full mt-6 text-lg ml-4">
+                    Retake Test
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Certificate Modal -->
+    <div id="certificate-modal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center p-4 z-50">
+        <div class="glass-card max-w-4xl w-full p-4 relative">
+             <button id="close-modal-btn" class="absolute top-4 right-4 text-white text-3xl">&times;</button>
+            <div id="certificate" class="bg-gray-900 p-8 text-center aspect-[1.414]">
+                <div class="border-4 border-cyan-400 p-8 h-full flex flex-col justify-center items-center relative">
+                    <h1 class="text-5xl font-black text-cyan-300">Certificate of Analysis</h1>
+                    <p class="text-xl mt-8">This certifies that</p>
+                    <p id="cert-user-name" class="text-4xl font-bold my-4 text-white"></p>
+                    <p class="text-xl">has been identified as the archetype</p>
+                    <p id="cert-personality-type" class="text-4xl font-bold my-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary" style="--primary: #00f2ff; --secondary: #8a2be2;"></p>
+                    <p class="text-sm mt-12 text-gray-500">Issued by Nexus Personality Diagnostics</p>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button id="download-cert-btn" class="cta-button text-white font-bold py-3 px-8 rounded-full text-lg">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Background Animation ---
+            const canvas = document.getElementById('background-animation');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            const particleCount = 50;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 1;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.speedY = Math.random() * 1 - 0.5;
+                    this.color = `rgba(0, 242, 255, ${Math.random()})`;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.size > 0.1) this.size -= 0.01;
+                }
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function handleParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if (particles[i].size <= 0.1) {
+                        particles.splice(i, 1);
+                        i--;
+                        particles.push(new Particle());
+                    }
+                }
+            }
+
+            function animateBackground() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                handleParticles();
+                requestAnimationFrame(animateBackground);
+            }
+
+            initParticles();
+            animateBackground();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                particles = [];
+                initParticles();
+            });
+
+
+            // --- Quiz Data (EXPANDED) ---
+            const quizData = [
+                // Original Questions
+                { question: "When faced with a complex problem, you are more likely to:", type: "mcq", options: ["Analyze it logically and systematically.", "Trust your intuition and gut feeling.", "Collaborate with others to find a solution.", "Experiment with different approaches."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "You are at a social gathering. Where would we find you?", type: "mcq", options: ["In a deep conversation with one or two people.", "Observing the dynamics from the sidelines.", "Moving through the crowd, talking to many.", "Leading a group activity or game."], scores: { i: 1, a: 1, c: 1, e: 1 } },
+                { question: "On a scale from 'Reserved' to 'Outgoing', where do you see yourself?", type: "slider", labels: ["Highly Reserved", "Highly Outgoing"], scores: { i: 0.1, c: 0.1 } },
+                { question: "Do you prefer a well-structured plan over spontaneous adventure?", type: "yes_no", scores: { a: 1, e: 1 } },
+                { question: "Which of these virtual worlds would you rather inhabit?", type: "mcq", options: ["A vast digital library with all the world's knowledge.", "A serene, beautiful landscape for quiet contemplation.", "A bustling cyber-city full of social connections.", "A sandbox world where you can build anything you imagine."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How comfortable are you with being the center of attention?", type: "slider", labels: ["Very Uncomfortable", "Very Comfortable"], scores: { i: 0.1, e: 0.1 } },
+                { question: "Is it more important to be logical than to be empathetic?", type: "yes_no", scores: { a: 1, c: 1 } },
+                
+                // New Questions
+                { question: "When starting a new project, your first step is to:", type: "mcq", options: ["Create a detailed plan.", "Envision the final outcome.", "Assemble a team.", "Jump right in and start doing."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How much do you enjoy routine?", type: "slider", labels: ["Despise it", "Crave it"], scores: { e: 0.1, a: 0.1 } },
+                { question: "Do you often find yourself daydreaming?", type: "yes_no", scores: { i: 1, a: 1 } },
+                { question: "Your ideal work environment is:", type: "mcq", options: ["Organized and efficient.", "Quiet and private.", "Collaborative and busy.", "Dynamic and ever-changing."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How do you make important life decisions?", type: "mcq", options: ["With a pro/con list.", "Based on a gut feeling.", "By talking it through with friends/family.", "By trying a few options to see what works."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How important is it for you to have a close-knit group of friends?", type: "slider", labels: ["Not important", "Essential"], scores: { a: 0.1, c: 0.1 } },
+                { question: "Do you enjoy taking calculated risks?", type: "yes_no", scores: { e: 1, a: 1 } },
+                { question: "When learning something new, you prefer:", type: "mcq", options: ["Structured courses with clear objectives.", "Exploring abstract concepts on your own.", "Group workshops and discussions.", "Hands-on experimentation."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "What drains your energy the most?", type: "mcq", options: ["Chaos and disorganization.", "Too much external stimulation.", "Being alone for too long.", "Lack of progress or action."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How much do you value tradition?", type: "slider", labels: ["Not at all", "Very much"], scores: { e: 0.1, a: 0.1 } },
+                { question: "Do you find it easy to express your feelings?", type: "yes_no", scores: { c: 1, a: 1 } },
+                { question: "You're given a magic box. What do you do first?", type: "mcq", options: ["Study it to figure out how it works.", "Imagine all the things that could be inside.", "Show it to your friends to see what they think.", "Open it immediately."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "Which role in a fantasy quest appeals to you most?", type: "mcq", options: ["The Strategist", "The Oracle", "The Diplomat", "The Warrior."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How organized is your digital workspace (files, folders)?", type: "slider", labels: ["Beautifully chaotic", "Pristinely organized"], scores: { e: 0.1, a: 0.1 } },
+                { question: "Do you believe there is a deeper meaning behind everyday events?", type: "yes_no", scores: { i: 1, a: 1 } },
+                { question: "When a friend is upset, you are more likely to:", type: "mcq", options: ["Suggest practical solutions to their problem.", "Help them see the situation from a different perspective.", "Offer emotional support and listen.", "Distract them with a fun activity."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "What kind of art do you appreciate most?", type: "mcq", options: ["Classical and precise.", "Surreal and abstract.", "Art that tells a human story.", "Modern and provocative."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How much do you enjoy public speaking?", type: "slider", labels: ["Terrifying", "Exhilarating"], scores: { i: 0.1, c: 0.1 } },
+                { question: "Do you get frustrated by rigid rules and regulations?", type: "yes_no", scores: { e: 1, a: 1 } },
+                { question: "Your ideal vacation is:", type: "mcq", options: ["An adrenaline-fueled adventure trip.", "A quiet retreat for reflection.", "A historically rich and educational tour.", "A trip with a large group of friends."], scores: { e: 1, i: 1, a: 1, c: 1 } },
+                { question: "When watching a movie, what are you most focused on?", type: "mcq", options: ["The plot consistency and structure.", "The symbolism and underlying themes.", "The character relationships and development.", "The action and pacing."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How quickly do you adapt to new situations?", type: "slider", labels: ["Slowly and cautiously", "Instantly and eagerly"], scores: { a: 0.1, e: 0.1 } },
+                { question: "Do you often think about the distant future?", type: "yes_no", scores: { i: 1, e: 1 } },
+                { question: "What is more rewarding?", type: "mcq", options: ["Solving a difficult puzzle.", "Having a moment of sudden insight.", "Helping someone in need.", "Achieving a difficult physical goal."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "If you were a city, you would be:", type: "mcq", options: ["A perfectly planned, efficient metropolis.", "An ancient city full of mystery and secrets.", "A vibrant, culturally diverse hub.", "A fast-growing tech startup city."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How important is following a daily schedule for you?", type: "slider", labels: ["Not important at all", "Absolutely critical"], scores: { e: 0.1, a: 0.1 } },
+                { question: "Do you often feel misunderstood by others?", type: "yes_no", scores: { i: 1, c: 1 } },
+                { question: "Which superpower would you choose?", type: "mcq", options: ["Super-intelligence.", "Telepathy/Precognition.", "The power to heal others.", "Super-speed/Flight."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "When working on a team, you are often the one who:", type: "mcq", options: ["Creates the plan and assigns tasks.", "Offers a unique perspective that changes the direction.", "Ensures everyone is getting along and feels heard.", "Pushes the team to take action and make progress."], scores: { a: 1, i: 1, c: 1, e: 1 } },
+                { question: "How much do you enjoy debating?", type: "slider", labels: ["Avoid it at all costs", "Love a good argument"], scores: { c: 0.1, a: 0.1 } },
+                { question: "Do you believe that everything happens for a reason?", type: "yes_no", scores: { i: 1, a: 1 } }
+            ];
+
+            const personalityTypes = {
+                'a': {
+                    title: "The Architect",
+                    description: "You are a master of logic and strategy. With a rational mind and a thirst for knowledge, you analyze every situation to find the optimal solution. You see the world as a complex system waiting to be understood and perfected.",
+                    strengths: ["Strategic Thinking", "Logical Reasoning", "Problem-Solving", "High attention to detail"],
+                    weaknesses: ["Can be overly critical", "May neglect emotional factors", "Prone to analysis paralysis", "Can seem detached"]
+                },
+                'i': {
+                    title: "The Visionary",
+                    description: "You are driven by intuition and a rich inner world. Highly imaginative and insightful, you see possibilities that others miss. You trust your instincts to guide you through life's complexities, often finding profound meaning in the abstract.",
+                    strengths: ["High Intuition", "Creative and Imaginative", "Deeply Insightful", "Sees the bigger picture"],
+                    weaknesses: ["Can be disconnected from reality", "May struggle with practical details", "Dislikes rigid structure", "Can be difficult for others to understand"]
+                },
+                'c': {
+                    title: "The Connector",
+                    description: "You are a social catalyst, thriving on connection and collaboration. Empathetic and charismatic, you excel at bringing people together and fostering harmony. You believe that the greatest achievements are made through collective effort.",
+                    strengths: ["Empathetic and Caring", "Excellent Communicator", "Builds strong relationships", "Natural leader"],
+                    weaknesses: ["Can be a people-pleaser", "May avoid conflict", "Can be sensitive to criticism", "May prioritize harmony over truth"]
+                },
+                'e': {
+                    title: "The Pioneer",
+                    description: "You are a bold innovator, always eager to explore new frontiers. Energetic and adaptable, you thrive on experimentation and action. You see challenges as opportunities and are not afraid to take risks to push the boundaries of what's possible.",
+                    strengths: ["Adaptable and Resourceful", "Action-Oriented", "Innovative and Experimental", "Thrives on new challenges"],
+                    weaknesses: ["Can be impulsive", "May overlook important details", "Can get bored easily", "May struggle with routine tasks"]
+                }
+            };
+
+            // --- App State ---
+            let currentQuestionIndex = 0;
+            const userAnswers = new Array(quizData.length).fill(null);
+            let scores = { a: 0, i: 0, c: 0, e: 0 };
+            let currentPersonalityResult = null;
+
+            // --- DOM Elements ---
+            const landingPage = document.getElementById('landing-page');
+            const quizPage = document.getElementById('quiz-page');
+            const resultsPage = document.getElementById('results-page');
+            const startBtn = document.getElementById('start-test-btn');
+            const quizContent = document.getElementById('quiz-content');
+            const nextBtn = document.getElementById('next-btn');
+            const prevBtn = document.getElementById('prev-btn');
+            const progressBarInner = document.getElementById('progress-bar-inner');
+            const validationMsg = document.getElementById('validation-msg');
+
+            // --- Functions ---
+            const switchPage = (from, to) => {
+                from.classList.add('fade-out');
+                setTimeout(() => {
+                    from.classList.add('hidden');
+                    from.classList.remove('fade-out');
+                    to.classList.remove('hidden');
+                    to.classList.add('fade-in');
+                }, 500);
+            };
+            
+            const renderQuestion = () => {
+                const questionData = quizData[currentQuestionIndex];
+                let html = `<h2 class="text-2xl md:text-3xl font-bold mb-6 text-center">${questionData.question}</h2>`;
+                
+                switch(questionData.type) {
+                    case 'mcq':
+                        html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+                        questionData.options.forEach((option, index) => {
+                            const isSelected = userAnswers[currentQuestionIndex] === index;
+                            html += `<button class="question-option p-4 rounded-lg text-left ${isSelected ? 'selected' : ''}" data-index="${index}">${option}</button>`;
+                        });
+                        html += '</div>';
+                        break;
+                    case 'slider':
+                        const value = userAnswers[currentQuestionIndex] ?? 50;
+                        html += `<div class="flex flex-col items-center">
+                                    <input type="range" min="0" max="100" value="${value}" class="w-full slider-track" id="slider-input">
+                                    <div class="flex justify-between w-full mt-2 text-sm text-gray-400">
+                                        <span>${questionData.labels[0]}</span>
+                                        <span>${questionData.labels[1]}</span>
+                                    </div>
+                                 </div>`;
+                        break;
+                    case 'yes_no':
+                        const yesSelected = userAnswers[currentQuestionIndex] === true ? 'selected' : '';
+                        const noSelected = userAnswers[currentQuestionIndex] === false ? 'selected' : '';
+                        html += `<div class="flex justify-center gap-6">
+                                    <button class="question-option p-4 rounded-lg w-32 text-center ${yesSelected}" data-value="true">Yes</button>
+                                    <button class="question-option p-4 rounded-lg w-32 text-center ${noSelected}" data-value="false">No</button>
+                                 </div>`;
+                        break;
+                }
+                
+                quizContent.innerHTML = html;
+                addQuestionEventListeners();
+                updateNavigation();
+            };
+
+            const addQuestionEventListeners = () => {
+                const questionType = quizData[currentQuestionIndex].type;
+                if (questionType === 'mcq' || questionType === 'yes_no') {
+                    const options = quizContent.querySelectorAll('.question-option');
+                    options.forEach(option => {
+                        option.addEventListener('click', () => {
+                            options.forEach(opt => opt.classList.remove('selected'));
+                            option.classList.add('selected');
+                            if (questionType === 'mcq') {
+                                userAnswers[currentQuestionIndex] = parseInt(option.dataset.index);
+                            } else {
+                                userAnswers[currentQuestionIndex] = option.dataset.value === 'true';
+                            }
+                            validationMsg.textContent = '';
+                        });
+                    });
+                } else if (questionType === 'slider') {
+                    const slider = document.getElementById('slider-input');
+                    slider.addEventListener('input', () => {
+                        userAnswers[currentQuestionIndex] = parseInt(slider.value);
+                        validationMsg.textContent = '';
+                    });
+                }
+            };
+
+            const updateNavigation = () => {
+                prevBtn.disabled = currentQuestionIndex === 0;
+                if (currentQuestionIndex === quizData.length - 1) {
+                    nextBtn.textContent = 'Finish';
+                } else {
+                    nextBtn.textContent = 'Next';
+                }
+                const progress = ((currentQuestionIndex) / (quizData.length -1)) * 100;
+                progressBarInner.style.width = `${progress}%`;
+            };
+
+            const validateAnswer = () => {
+                if (userAnswers[currentQuestionIndex] === null) {
+                    validationMsg.textContent = 'Please select an answer.';
+                    return false;
+                }
+                validationMsg.textContent = '';
+                return true;
+            };
+
+            const calculateResults = () => {
+                scores = { a: 0, i: 0, c: 0, e: 0 };
+                userAnswers.forEach((answer, index) => {
+                    const question = quizData[index];
+                    if (answer === null) return;
+
+                    if (question.type === 'mcq') {
+                        const selectedKey = Object.keys(question.scores)[answer];
+                        scores[selectedKey] += 1;
+                    } else if (question.type === 'yes_no') {
+                        const key = answer ? Object.keys(question.scores)[0] : Object.keys(question.scores)[1];
+                        scores[key] += 1;
+                    } else if (question.type === 'slider') {
+                        const value = answer / 100; // normalize 0-1
+                        const key1 = Object.keys(question.scores)[0];
+                        const key2 = Object.keys(question.scores)[1];
+                        // Distribute 1 point between the two scores based on slider position
+                        scores[key1] += (1 - value);
+                        scores[key2] += value;
+                    }
+                });
+
+                let maxScore = -1;
+                let personalityKey = '';
+                for (const type in scores) {
+                    if (scores[type] > maxScore) {
+                        maxScore = scores[type];
+                        personalityKey = type;
+                    }
+                }
+                return personalityTypes[personalityKey];
+            };
+
+            const displayResults = (result) => {
+                currentPersonalityResult = result; // Store for AI features
+                document.getElementById('personality-title').textContent = result.title;
+                document.getElementById('personality-description').textContent = result.description;
+                
+                const strengthsList = document.getElementById('personality-strengths');
+                strengthsList.innerHTML = result.strengths.map(s => `<li>${s}</li>`).join('');
+                
+                const weaknessesList = document.getElementById('personality-weaknesses');
+                weaknessesList.innerHTML = result.weaknesses.map(w => `<li>${w}</li>`).join('');
+
+                // Reset AI sections
+                document.getElementById('deeper-analysis-content').innerHTML = 'Click "Generate" for a more detailed analysis of your archetype.';
+                document.getElementById('career-paths-content').innerHTML = 'Click "Suggest" to explore career paths tailored to your personality.';
+                document.getElementById('generate-analysis-btn').disabled = false;
+                document.getElementById('generate-careers-btn').disabled = false;
+            };
+
+            // --- Event Listeners ---
+            startBtn.addEventListener('click', () => {
+                switchPage(landingPage, quizPage);
+                renderQuestion();
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (!validateAnswer()) return;
+
+                if (currentQuestionIndex < quizData.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    const result = calculateResults();
+                    displayResults(result);
+                    switchPage(quizPage, resultsPage);
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    renderQuestion();
+                }
+            });
+            
+            document.getElementById('retake-test-btn').addEventListener('click', () => {
+                currentQuestionIndex = 0;
+                userAnswers.fill(null);
+                switchPage(resultsPage, landingPage);
+                setTimeout(() => {
+                    // Reset progress bar after transition
+                    progressBarInner.style.width = `0%`;
+                }, 500);
+            });
+
+            // --- Certificate Logic ---
+            const { jsPDF } = window.jspdf;
+            const generateCertBtn = document.getElementById('generate-cert-btn');
+            const downloadCertBtn = document.getElementById('download-cert-btn');
+            const certificateModal = document.getElementById('certificate-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const userNameInput = document.getElementById('user-name-input');
+            const customAlert = (message) => {
+                const alertBox = document.createElement('div');
+                alertBox.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: var(--glass-bg); color: white; padding: 1rem 2rem; border-radius: 1rem; border: 1px solid var(--glass-border); z-index: 1000; backdrop-filter: blur(10px); box-shadow: 0 0 15px var(--primary-color);';
+                alertBox.textContent = message;
+                document.body.appendChild(alertBox);
+                setTimeout(() => {
+                    alertBox.style.transition = 'opacity 0.5s';
+                    alertBox.style.opacity = '0';
+                    setTimeout(() => document.body.removeChild(alertBox), 500);
+                }, 2000);
+            };
+
+            generateCertBtn.addEventListener('click', () => {
+                const userName = userNameInput.value.trim();
+                if (!userName) {
+                    customAlert("Please enter your name for the certificate.");
+                    return;
+                }
+                const personalityTitle = document.getElementById('personality-title').textContent;
+
+                document.getElementById('cert-user-name').textContent = userName;
+                document.getElementById('cert-personality-type').textContent = personalityTitle;
+
+                certificateModal.style.display = 'flex';
+            });
+            
+            closeModalBtn.addEventListener('click', () => {
+                certificateModal.style.display = 'none';
+            });
+
+            downloadCertBtn.addEventListener('click', () => {
+                const certificateElement = document.getElementById('certificate');
+                const userName = document.getElementById('cert-user-name').textContent;
+                
+                html2canvas(certificateElement, { scale: 3, backgroundColor: null }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdf = new jsPDF({
+                        orientation: 'landscape',
+                        unit: 'px',
+                        format: [canvas.width, canvas.height]
+                    });
+                    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                    pdf.save(`${userName}_Nexus_Certificate.pdf`);
+                });
+            });
+
+            // --- Gemini API Integration ---
+            const callGemini = async (prompt, retries = 3, delay = 1000) => {
+                const apiKey = "AIzaSyDY4Vs7Tj121pJ96vVD5iy4l6lC9yaWCb0"; // Per instructions, this is handled by the environment.
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                };
+
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            return candidate.content.parts[0].text;
+                        } else {
+                            // If the response is valid but content is blocked, show a safe message.
+                            if (candidate?.finishReason === 'SAFETY') {
+                                return "The generated content could not be displayed due to safety settings."
+                            }
+                            throw new Error("Invalid response structure from Gemini API.");
+                        }
+                    } catch (error) {
+                        console.error(`Attempt ${i + 1} failed:`, error);
+                        if (i === retries - 1) {
+                            return "Sorry, the AI analysis failed after multiple attempts. Please try again later.";
+                        }
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2; // Exponential backoff
+                    }
+                }
+            };
+
+            const generateAnalysisBtn = document.getElementById('generate-analysis-btn');
+            const analysisContent = document.getElementById('deeper-analysis-content');
+
+            generateAnalysisBtn.addEventListener('click', async () => {
+                if (!currentPersonalityResult) return;
+
+                analysisContent.innerHTML = '<div class="flex justify-center items-center h-full">Analyzing...</div>';
+                generateAnalysisBtn.disabled = true;
+
+                const { title, description, strengths, weaknesses } = currentPersonalityResult;
+                const prompt = `You are a personality psychologist. A user has been identified as '${title}'. 
+                Their personality is described as: "${description}".
+                Their key strengths are: ${strengths.join(', ')}.
+                Their key weaknesses are: ${weaknesses.join(', ')}.
+                Provide a deeper, one-paragraph analysis of this personality type. Discuss how their strengths might manifest in their professional and personal lives, and offer one piece of actionable advice for mitigating their weaknesses. Format the response in plain text without markdown.`;
+
+                const aiResponse = await callGemini(prompt);
+                analysisContent.textContent = aiResponse;
+            });
+
+            const generateCareersBtn = document.getElementById('generate-careers-btn');
+            const careersContent = document.getElementById('career-paths-content');
+
+            generateCareersBtn.addEventListener('click', async () => {
+                if (!currentPersonalityResult) return;
+
+                careersContent.innerHTML = '<div class="flex justify-center items-center h-full">Generating suggestions...</div>';
+                generateCareersBtn.disabled = true;
+
+                const { title, strengths } = currentPersonalityResult;
+                const prompt = `Based on the personality archetype of '${title}', whose strengths include ${strengths.join(', ')}, suggest 5 potential career paths. For each career, provide a brief, one-sentence explanation for why it's a good fit. Present the result as a numbered list (e.g., "1. Career Name: Explanation."). Format the response in plain text without markdown.`;
+
+                const aiResponse = await callGemini(prompt);
+                const formattedResponse = aiResponse.replace(/(\d\.\s)/g, '<br><br>$1').trim().replace(/^<br><br>/, '');
+                careersContent.innerHTML = formattedResponse;
+            });
+        });
+    </script>
+</body>
+</html>
